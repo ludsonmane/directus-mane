@@ -1,0 +1,223 @@
+version: 1
+collections:
+  - collection: units
+    meta:
+      icon: home
+      display_template: "{{name}}"
+    schema:
+      name: units
+      comment:
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: name
+          type: varchar
+          length: 255
+
+  - collection: areas
+    meta:
+      icon: map
+      display_template: "{{name}}"
+    schema:
+      name: areas
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: name
+          type: varchar
+          length: 255
+        - name: unit
+          type: integer
+        - name: capacity
+          type: integer
+        - name: slot_minutes
+          type: integer
+        - name: buffer_minutes
+          type: integer
+        - name: active
+          type: boolean
+
+  - collection: area_hours
+    meta:
+      icon: schedule
+    schema:
+      name: area_hours
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: area
+          type: integer
+        - name: weekday
+          type: integer
+        - name: open_minutes
+          type: integer
+        - name: close_minutes
+          type: integer
+        - name: capacity_override
+          type: integer
+          nullable: true
+
+  - collection: area_overrides
+    meta:
+      icon: event
+    schema:
+      name: area_overrides
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: area
+          type: integer
+        - name: date
+          type: date
+        - name: is_closed
+          type: boolean
+        - name: open_minutes
+          type: integer
+          nullable: true
+        - name: close_minutes
+          type: integer
+          nullable: true
+        - name: capacity_override
+          type: integer
+          nullable: true
+
+  - collection: customers
+    meta:
+      icon: person
+      display_template: "{{name}}"
+    schema:
+      name: customers
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: name
+          type: varchar
+          length: 255
+        - name: email
+          type: varchar
+          length: 255
+        - name: phone
+          type: varchar
+          length: 255
+
+  - collection: reservations
+    meta:
+      icon: event_available
+    schema:
+      name: reservations
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: unit
+          type: integer
+        - name: area
+          type: integer
+        - name: customer
+          type: integer
+          nullable: true
+        - name: starts_at
+          type: datetime
+        - name: ends_at
+          type: datetime
+        - name: party_size
+          type: integer
+        - name: status
+          type: varchar
+          length: 30
+        - name: code
+          type: varchar
+          length: 16
+          unique: true
+        - name: active
+          type: boolean
+
+  - collection: availability_slots
+    meta:
+      icon: schedule
+    schema:
+      name: availability_slots
+      fields:
+        - name: id
+          type: integer
+          primary_key: true
+          auto_increment: true
+        - name: unit
+          type: integer
+        - name: area
+          type: integer
+        - name: starts_at
+          type: datetime
+        - name: ends_at
+          type: datetime
+        - name: capacity_total
+          type: integer
+        - name: capacity_reserved
+          type: integer
+        - name: is_open
+          type: boolean
+
+relations:
+  - collection: areas
+    field: unit
+    related_collection: units
+    meta:
+      junction_field:
+      one_field: unit
+      many_collection: areas
+      many_field: unit
+      one_collection: units
+      one_deselect_action: nullify
+
+  - collection: area_hours
+    field: area
+    related_collection: areas
+    meta:
+      one_collection: areas
+
+  - collection: area_overrides
+    field: area
+    related_collection: areas
+    meta:
+      one_collection: areas
+
+  - collection: reservations
+    field: unit
+    related_collection: units
+    meta:
+      one_collection: units
+
+  - collection: reservations
+    field: area
+    related_collection: areas
+    meta:
+      one_collection: areas
+
+  - collection: reservations
+    field: customer
+    related_collection: customers
+    meta:
+      one_collection: customers
+
+  - collection: availability_slots
+    field: unit
+    related_collection: units
+    meta:
+      one_collection: units
+
+  - collection: availability_slots
+    field: area
+    related_collection: areas
+    meta:
+      one_collection: areas

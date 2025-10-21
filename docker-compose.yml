@@ -1,0 +1,19 @@
+services:
+  directus:
+    image: directus/directus:latest
+    ports:
+      - "8060:8055"
+      
+    environment:
+      KEY: "mane-key"
+      SECRET: "mysuperlongsecretstringwith64charactersxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      DB_CLIENT: "mysql"
+      DB_HOST: "gondola.proxy.rlwy.net"
+      DB_PORT: "58627"
+      DB_DATABASE: "railway"
+      DB_USER: "root"
+      DB_PASSWORD: "DGgVnlfYIfsIkqUIOXXfwVHTMTSCvqHo"
+      DB_SSL__REJECT_UNAUTHORIZED: "false"
+    volumes:
+      - ./extensions:/directus/extensions
+      - ./uploads:/directus/uploads
